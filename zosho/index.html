@@ -2472,6 +2472,7 @@ function rebuildLabelsAndFilters() {
 
   updateFilterCount_();
   updateScrollFades_();
+  resolveCoversSoon_();
 }
 
 function renderLabelChips(chipsId, inputId) {
@@ -2722,24 +2723,119 @@ function appendGroupChunk_() {
   return true;
 }
 
-/** 表紙画像のURL。openBDのカバーはISBNから引ける(無い本も多いので失敗時は絵文字に差し替える) */
-function coverUrl_(isbn) {
-  const clean = String(isbn || '').replace(/[^0-9Xx]/g, '');
-  // 連続スラッシュは // と書く（理由は ZXING_URL の注記を参照）
-  // 連続スラッシュの書き方は ZXING_URL の注記を参照
-  return clean.length === 13 || clean.length === 10 ? 'https:\/\/cover.openbd.jp\/' + clean + '.jpg' : '';
+// =============================================================
+// 書影
+//   どの URL に本物の書影があるかはサーバ（resolveCovers）が確かめ、端末に覚えておく。
+//   まだ確かめていない本は、当たる確率の高い楽天の URL をまず出してみる。
+// =============================================================
+const COVER_CACHE_KEY = 'zoshoCovers';
+const COVER_RECHECK_MS = 14 * 24 * 3600 * 1000; // 書影が無かった本は2週間後に確かめ直す
+let coverCache = null;
+let coverResolving = false;
+let coverTimer = null;
+
+function coverCache_() {
+  if (coverCache) return coverCache;
+  try { coverCache = JSON.parse(localStorage.getItem(COVER_CACHE_KEY) || '{}') || {}; } catch (e) { coverCache = {}; }
+  return coverCache;
 }
 
-/**
- * 書影の HTML。画像が無い・読めない時は、灰色の地に本のアイコンが見える。
- * 画像はアイコンの上に重ね、読めなかったら消すだけにする。
- */
+/** 覚えている書影の URL。'' は「どこにも無い」、undefined は「まだ確かめていない」 */
+function knownCover_(i13) {
+  const v = coverCache_()[i13];
+  if (!v) return undefined;
+  if (!v[0] && Date.now() - v[1] > COVER_RECHECK_MS) return undefined;
+  return v[0];
+}
+
+function rememberCovers_(map) {
+  const c = coverCache_();
+  const now = Date.now();
+  Object.keys(map).forEach(i => { c[i] = [map[i] || '', now]; });
+  try { localStorage.setItem(COVER_CACHE_KEY, JSON.stringify(c)); } catch (e) { /* 覚えられなくても表示はできる */ }
+}
+
+/** 楽天の書影の URL（確かめる前にまず出してみる）。連続スラッシュは \/\/ と書く（ZXING_URL の注記） */
+function rakutenCoverUrl_(i13) {
+  return 'https:\/\/thumbnail.image.rakuten.co.jp\/@0_mall\/book\/cabinet\/' + i13.slice(-4) + '\/' + i13 + '.jpg?_ex=120x120';
+}
+
+/** 書影が読めなかった時：画像を消して本のアイコンを見せる。覚えていた URL なら忘れて確かめ直す */
+function coverFail_(img) {
+  const box = img.parentNode;
+  img.remove();
+  if (img.dataset.known && box && box.dataset.isbn) {
+    delete coverCache_()[box.dataset.isbn];
+    resolveCoversSoon_();
+  }
+}
+
+function coverImgHtml_(url, known) {
+  return `<img src="${escapeHtml(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"${known ? ' data-known="1"' : ''} onerror="coverFail_(this)">`;
+}
+
+/** 書影の HTML。画像が無い・読めない時は、灰色の地に本のアイコンが見える */
 function coverHtml_(b, cls) {
-  const url = coverUrl_(b.isbn) || b.thumbnail || '';
-  const img = url
-    ? `<img src="${escapeHtml(url)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`
-    : '';
-  return `<div class="${cls} no-cover"><svg class="cover-ic" aria-hidden="true"><use href="#i-books"/></svg>${img}</div>`;
+  const i13 = isbnKey_(b.isbn);
+  const known = i13 ? knownCover_(i13) : undefined;
+  let img = '';
+  if (b.thumbnail) img = coverImgHtml_(b.thumbnail, false);
+  else if (known) img = coverImgHtml_(known, true);
+  else if (known === undefined && i13) img = coverImgHtml_(rakutenCoverUrl_(i13), false);
+  return `<div class="${cls} no-cover"${i13 ? ' data-isbn="' + i13 + '"' : ''}><svg class="cover-ic" aria-hidden="true"><use href="#i-books"/></svg>${img}</div>`;
+}
+
+/** 一覧の本で、まだ書影を確かめていない ISBN をサーバに聞く（少し待ってまとめて） */
+function resolveCoversSoon_() {
+  clearTimeout(coverTimer);
+  coverTimer = setTimeout(resolveCovers_, 800);
+}
+
+function resolveCovers_() {
+  if (coverResolving) return;
+  const seen = {};
+  const unknown = allBooks
+    .filter(b => !b._pending)
+    .map(b => isbnKey_(b.isbn))
+    .filter(i => i && !seen[i] && (seen[i] = true) && knownCover_(i) === undefined);
+  if (!unknown.length) return;
+  coverResolving = true;
+  const batch = unknown.slice(0, 60);
+  google.script.run
+    .withSuccessHandler(map => {
+      coverResolving = false;
+      map = map || {};
+      // 返ってこなかった ISBN は「無い」として覚え、同じ本を何度も聞かない
+      batch.forEach(i => { if (typeof map[i] !== 'string') map[i] = ''; });
+      rememberCovers_(map);
+      applyCovers_(map);
+      if (unknown.length > batch.length) setTimeout(resolveCovers_, 300);
+    })
+    .withFailureHandler(() => {
+      coverResolving = false; // 次に一覧が変わった時にまた試す
+    })
+    .resolveCovers(batch);
+}
+
+/** 画面に出ている書影を、確かめた結果に合わせる */
+function applyCovers_(map) {
+  document.querySelectorAll('[data-isbn]').forEach(box => {
+    const url = map[box.dataset.isbn];
+    if (typeof url !== 'string') return;
+    const img = box.querySelector('img');
+    if (!url) { if (img) img.remove(); return; }
+    if (img && img.getAttribute('src') === url) { img.dataset.known = '1'; return; }
+    if (img) img.remove();
+    box.insertAdjacentHTML('beforeend', coverImgHtml_(url, true));
+  });
+}
+
+/** 編集画面などで使う書影の URL（覚えていればそれ、無ければ楽天） */
+function coverUrl_(isbn) {
+  const i13 = isbnKey_(isbn);
+  if (!i13) return '';
+  const known = knownCover_(i13);
+  return known === undefined ? rakutenCoverUrl_(i13) : known;
 }
 
 function bookCardHtml(b) {
