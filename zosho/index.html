@@ -110,8 +110,8 @@
     nav.tabs button.active { color: var(--c-primary); font-weight: 600; }
     nav.tabs button .icon {
       display: block;
-      font-size: 22px;
-      margin-bottom: 2px;
+      width: 24px; height: 24px;
+      margin: 0 auto 3px;
       transition: transform var(--transition);
     }
     nav.tabs button.active .icon { transform: scale(1.1); }
@@ -214,7 +214,7 @@
       border-radius: var(--radius);
       font-size: 15px;
       margin-bottom: 12px;
-      background: var(--c-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='%239ca3af' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E") 14px center no-repeat;
+      background: var(--c-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%236f7784' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") 14px center no-repeat;
       transition: border-color var(--transition), box-shadow var(--transition);
       font-family: inherit;
       color: var(--c-text);
@@ -231,7 +231,9 @@
     .search-row .search-box { flex: 1; }
     .search-clear {
       flex: 0 0 auto;
-      padding: 12px 14px;
+      display: inline-flex;
+      align-items: center;
+      padding: 13px 14px;
       border: 1.5px solid var(--c-border);
       border-radius: var(--radius);
       background: var(--c-surface);
@@ -490,7 +492,11 @@
     }
     .view-mode-bar button {
       flex: 1;
-      padding: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 6px;
+      white-space: nowrap;
       border: none;
       background: transparent;
       font-size: 13px;
@@ -608,6 +614,7 @@
       font-family: inherit;
       flex: 0 0 auto;
     }
+    .btn-refresh .ic { width: 15px; height: 15px; }
     .btn-refresh:hover { background: var(--c-primary-light); border-color: var(--c-primary); }
     .btn-refresh:disabled { opacity: 0.6; }
     .btn-refresh.spinning { animation: spin 0.8s linear infinite; }
@@ -748,34 +755,6 @@
     }
 
     /* Search Section (Registration) */
-    .search-section {
-      background: var(--c-surface);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow-sm);
-      border: 1px solid var(--c-border);
-    }
-    .section-divider {
-      text-align: center;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--c-text-sub);
-      margin: 20px 0 14px;
-      position: relative;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-    .section-divider::before, .section-divider::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      width: 30%;
-      height: 1px;
-      background: var(--c-border);
-    }
-    .section-divider::before { left: 0; }
-    .section-divider::after { right: 0; }
 
     #search-results { margin-top: 10px; }
     .search-result {
@@ -836,6 +815,8 @@
       font-size: 20px;
       color: #9ca3af;
     }
+    .search-result .thumb-placeholder { position: relative; overflow: hidden; }
+    .search-result .thumb-placeholder img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .search-result .info { flex: 1; min-width: 0; }
     .search-result .info .t { font-size: 14px; font-weight: 600; line-height: 1.35; margin-bottom: 4px; }
     .search-result .info .m { font-size: 11px; color: var(--c-text-sub); line-height: 1.5; }
@@ -871,23 +852,27 @@
       background: rgba(255,255,255,0.15);
       border: none;
       color: #fff;
-      padding: 6px 10px;
-      border-radius: var(--radius-pill);
-      font-size: 14px;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
     header { position: relative; }
 
     .ss-link {
       position: absolute;
-      right: 52px;
+      right: 58px;
       top: 50%;
       transform: translateY(-50%);
       background: rgba(255,255,255,0.15);
       border: none;
       color: #fff;
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       font-size: 16px;
       cursor: pointer;
@@ -937,7 +922,6 @@
     body.dark .author-header { background: linear-gradient(135deg, #1e1b4b22, #1f293788); }
     body.dark .author-header:hover { background: linear-gradient(135deg, #1e1b4b44, #1f293788); }
     body.dark .author-books .book-card { background: #111827; }
-    body.dark .search-section { background: var(--c-surface); border-color: var(--c-border); }
     body.dark .search-result { background: var(--c-surface); border-color: var(--c-border); }
     body.dark .search-result:hover { background: #273048; }
     body.dark .toast { background: #e5e7eb; color: #111827; }
@@ -1081,6 +1065,154 @@
     html[data-boot]:not([data-script-start]) #br-nostart { display: block; }
     html[data-script-start]:not([data-script-end]) #br-partial { display: block; }
 
+    /* アイコン */
+    .ic, nav.tabs button .icon {
+      width: 18px; height: 18px;
+      fill: none; stroke: currentColor; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+      flex: 0 0 auto;
+      vertical-align: -3px;
+    }
+    .ic-logo { width: 22px; height: 22px; vertical-align: -5px; }
+    .ic-lg { width: 28px; height: 28px; margin-bottom: 6px; }
+    .btn .ic { margin-right: 6px; width: 16px; height: 16px; }
+    .view-mode-bar button .ic { width: 16px; height: 16px; margin-right: 5px; }
+
+    /* 書影の無い本：書名から色を決めた背表紙に頭の1文字 */
+    .book-card .cover, .modal-cover { position: relative; }
+    .book-card .cover img, .modal-cover img { position: absolute; inset: 0; }
+    .spine {
+      background: hsl(var(--h, 230), 42%, 88%) !important;
+      color: hsl(var(--h, 230), 45%, 28%) !important;
+      font-weight: 700;
+      font-size: 18px !important;
+      box-shadow: inset 4px 0 0 hsl(var(--h, 230), 40%, 72%), 0 1px 3px rgba(0,0,0,0.10) !important;
+    }
+    body.dark .spine {
+      background: hsl(var(--h, 230), 25%, 26%) !important;
+      color: hsl(var(--h, 230), 60%, 84%) !important;
+      box-shadow: inset 4px 0 0 hsl(var(--h, 230), 30%, 40%) !important;
+    }
+
+    /* 登録の画面のまとまり */
+    .form-card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .form-card-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--c-text);
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+    .form-card-title-sep { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--c-border); }
+    .form-card-hint { font-size: 11.5px; font-weight: 500; color: var(--c-text-sub); letter-spacing: 0; text-transform: none; }
+    .form-row label .form-card-hint { margin-left: 8px; }
+    .form-row-last { margin-bottom: 0; }
+    .req {
+      margin-left: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #b91c1c;
+      text-transform: none;
+    }
+    body.dark .req { color: #fca5a5; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+    .form-grid .form-row { min-width: 0; }
+    @media (max-width: 340px) { .form-grid { grid-template-columns: 1fr; } }
+    .text-input {
+      width: 100%;
+      min-width: 0;
+      padding: 11px 14px;
+      border: 1.5px solid var(--c-border);
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      background: var(--c-surface);
+      color: var(--c-text);
+      font-family: inherit;
+    }
+    .text-input:focus { outline: none; border-color: var(--c-primary); box-shadow: 0 0 0 3px rgba(79,93,228,0.12); }
+    .form-row input[type="search"] { width: 100%; }
+
+    /* 登録ボタンは画面の下に常に出す */
+    .sticky-actions {
+      position: sticky;
+      bottom: calc(66px + var(--safe-bottom));
+      z-index: 5;
+      display: flex;
+      gap: 8px;
+      padding: 14px 0 4px;
+      margin-top: 4px;
+      background: linear-gradient(to bottom, transparent, var(--c-bg) 35%);
+    }
+    .sticky-actions .btn { padding: 13px 16px; font-size: 15px; }
+    .sticky-actions .btn-main { flex: 1; box-shadow: 0 4px 14px rgba(79,93,228,0.30); }
+
+    /* 下から出る画面（スマホ）。広い画面では中央に出す */
+    .modal.sheet { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 16px 12px 20px;
+      border-bottom: 1px solid var(--c-border);
+    }
+    .modal-head h2 { margin: 0; font-size: 16px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .modal-heading { flex: 1; min-width: 0; }
+    .modal-sub { font-size: 12px; color: var(--c-text-sub); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .modal-cover {
+      width: 40px; height: 56px;
+      flex: 0 0 auto;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background: #eef0f5;
+    }
+    .modal-cover:empty { display: none; }
+    .modal-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .modal-body { padding: 16px 20px; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+    .modal.sheet .actions {
+      margin: 0;
+      padding: 12px 16px calc(12px + var(--safe-bottom));
+      border-top: 1px solid var(--c-border);
+      background: var(--c-surface);
+    }
+    .icon-btn {
+      width: 36px; height: 36px;
+      flex: 0 0 auto;
+      border: none;
+      border-radius: 50%;
+      background: var(--c-bg);
+      color: var(--c-text-sub);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover { color: var(--c-text); }
+    .btn.danger-outline { background: transparent; color: #b91c1c; border: 1.5px solid #fca5a5; flex: 0 0 auto !important; }
+    .btn.danger-outline:hover { background: #fef2f2; }
+    body.dark .btn.danger-outline { color: #fca5a5; border-color: #7f1d1d; }
+    body.dark .btn.danger-outline:hover { background: rgba(248,113,113,0.12); }
+    @media (max-width: 599px) {
+      .modal-bg { align-items: flex-end; padding: 0; }
+      .modal.sheet { max-width: none; max-height: 92vh; border-radius: 18px 18px 0 0; animation: sheetIn 0.22s ease; }
+    }
+    @media (min-width: 600px) {
+      .modal.sheet { max-height: 88vh; }
+    }
+    @keyframes sheetIn { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    /* 既読率の帯 */
+    .read-meter { height: 6px; border-radius: 3px; background: var(--c-border); overflow: hidden; margin-top: 8px; }
+    .read-meter > div { height: 100%; background: var(--c-green); }
+
     /* hidden 属性は display の指定より常に勝たせる */
     [hidden] { display: none !important; }
 
@@ -1107,7 +1239,7 @@
       display: flex;
     }
     .card-swipe-actions button {
-      width: 76px;
+      width: 72px;
       border: none;
       color: #fff;
       font-size: 13px;
@@ -1116,6 +1248,7 @@
       cursor: pointer;
     }
     .card-swipe-actions .swipe-read { background: #2563eb; }
+    .card-swipe-actions .swipe-owned { background: #047857; }
     .card-swipe-actions .swipe-delete { background: #dc2626; }
     .book-card.pending { opacity: 0.55; }
     .book-card .pending-note { font-size: 11px; color: var(--c-text-sub); margin-top: 4px; }
@@ -1267,13 +1400,31 @@
   </div>
 </div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-books" viewBox="0 0 24 24"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H20"/><path d="M8 7.5h8"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M7 8v8M10.5 8v8M13.5 8v8M17 8v8"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M6 17v-5M11 17V6M16 17v-8"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.5h17M3.5 15h17M9.5 3.5v17"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.5 6.5 0 0 0 10 10z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11.5A8 8 0 1 0 17.7 17"/><path d="M20 4.5v7h-7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 8.5 12 4l5 4.5"/><path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/></symbol>
+  </defs>
+</svg>
 <header onclick="if(event.target===this||event.target===this.querySelector('h1'))window.scrollTo({top:0,behavior:'smooth'});">
-  <h1>📚 蔵書管理</h1>
-  <a class="ss-link" id="btn-spreadsheet" title="スプレッドシートを開く" href="#" target="_top" onclick="event.stopPropagation();">📊</a>
-  <button class="dark-toggle" onclick="event.stopPropagation();document.body.classList.toggle('dark');localStorage.setItem('darkMode',document.body.classList.contains('dark'));" title="ダーク/ライト切替">🌓</button>
+  <h1><svg class="ic ic-logo" aria-hidden="true"><use href="#i-books"/></svg>蔵書管理</h1>
+  <a class="ss-link" id="btn-spreadsheet" title="スプレッドシートを開く" aria-label="スプレッドシートを開く" href="#" target="_top" onclick="event.stopPropagation();"><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg></a>
+  <button class="dark-toggle" onclick="event.stopPropagation();document.body.classList.toggle('dark');localStorage.setItem('darkMode',document.body.classList.contains('dark'));" title="暗い配色に切り替え" aria-label="暗い配色に切り替え"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
 </header>
 
-<button class="scroll-top-btn" id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'});">↑</button>
+<button class="scroll-top-btn" id="scroll-top-btn" aria-label="一番上へ" onclick="window.scrollTo({top:0,behavior:'smooth'});"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></button>
 
 <div class="container">
 
@@ -1281,12 +1432,12 @@
   <div id="tab-list" class="tab-content active">
     <div class="search-row">
       <input type="text" class="search-box" id="search-input" placeholder="タイトル・著者・出版社で検索" autocomplete="off">
-      <button type="button" class="search-clear" id="btn-list-search-clear" title="検索条件をクリア">✕</button>
+      <button type="button" class="search-clear" id="btn-list-search-clear" title="検索をやめる" aria-label="検索をやめる"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="toolbar">
       <div class="view-mode-bar">
-        <button data-view="flat" class="active">📋 リスト</button>
-        <button data-view="author">👤 著者別</button>
+        <button data-view="flat" class="active"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>リスト</button>
+        <button data-view="author"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>著者別</button>
       </div>
       <button type="button" class="toolbar-btn" id="btn-toggle-filters" aria-expanded="false">
         絞り込み<span class="filter-count" id="filter-count" hidden>0</span>
@@ -1321,7 +1472,7 @@
             <option value="pubdate_asc">発売が古い順</option>
           </select>
         </div>
-        <button class="btn-refresh" id="btn-refresh" title="最新化">🔄</button>
+        <button class="btn-refresh" id="btn-refresh" title="最新の内容にする" aria-label="最新の内容にする"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
       </div>
     </div>
     <div id="book-list"></div>
@@ -1330,50 +1481,39 @@
   <!-- 登録タブ -->
   <div id="tab-add" class="tab-content">
 
-    <!-- キーワード検索 -->
-    <div class="search-section">
-      <div class="form-row">
-        <label for="search-query">📚 本を探す（書名・著者名・ISBN）</label>
-        <div class="isbn-row">
-          <input type="search" id="search-query" placeholder="例: 吾輩は猫である 夏目漱石" enterkeyhint="search" autocomplete="off">
-          <button class="btn" id="btn-search">検索</button>
-        </div>
+    <!-- 探す -->
+    <section class="form-card search-section">
+      <h3 class="form-card-title">本を探す</h3>
+      <div class="isbn-row">
+        <input type="search" id="search-query" class="text-input" placeholder="書名・著者名・ISBN" enterkeyhint="search" autocomplete="off" aria-label="本を探す">
+        <button class="btn" id="btn-search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>検索</button>
       </div>
       <div id="search-results"></div>
-    </div>
+    </section>
 
-    <div class="section-divider">または直接入力</div>
-
-    <div class="form-row">
-      <label for="add-isbn">ISBN（入れて「取得」を押すと書誌が入る）</label>
-      <div class="isbn-row">
-        <input type="text" id="add-isbn" placeholder="例: 9784101001012" inputmode="numeric" enterkeyhint="go" autocomplete="off">
-        <button class="btn" id="btn-lookup">取得</button>
+    <!-- 書誌 -->
+    <section class="form-card">
+      <h3 class="form-card-title">書誌<span class="form-card-hint">検索結果を選ぶと入ります。手で入れても登録できます</span></h3>
+      <div class="form-row">
+        <label for="add-isbn">ISBN</label>
+        <div class="isbn-row">
+          <input type="text" id="add-isbn" placeholder="9784101001012" inputmode="numeric" enterkeyhint="go" autocomplete="off">
+          <button class="btn secondary" id="btn-lookup">取得</button>
+        </div>
       </div>
-    </div>
-    <div class="form-row">
-      <label>タイトル</label>
-      <input type="text" id="add-title">
-    </div>
-    <div class="form-row">
-      <label>著者</label>
-      <input type="text" id="add-author">
-    </div>
-    <div class="form-row">
-      <label>著者読み</label>
-      <input type="text" id="add-authorYomi">
-    </div>
-    <div class="form-row">
-      <label>出版社</label>
-      <input type="text" id="add-publisher">
-    </div>
-    <div class="form-row">
-      <label>発売日</label>
-      <input type="text" id="add-pubdate" placeholder="YYYY-MM-DD">
-    </div>
-    <div class="form-row">
-      <label>判型</label>
-      <select id="add-format">
+      <div class="form-row">
+        <label for="add-title">タイトル<span class="req">必須</span></label>
+        <input type="text" id="add-title">
+      </div>
+      <div class="form-grid">
+        <div class="form-row"><label for="add-author">著者</label><input type="text" id="add-author"></div>
+        <div class="form-row"><label for="add-authorYomi">著者読み</label><input type="text" id="add-authorYomi"></div>
+        <div class="form-row"><label for="add-publisher">出版社</label><input type="text" id="add-publisher"></div>
+        <div class="form-row"><label for="add-pubdate">発売日</label><input type="text" id="add-pubdate" placeholder="2024-03-15" inputmode="numeric"></div>
+      </div>
+      <div class="form-row form-row-last">
+        <label for="add-format">判型</label>
+        <select id="add-format">
         <option value="">未指定</option>
         <option value="単行本">単行本</option>
         <option value="文庫">文庫</option>
@@ -1388,33 +1528,40 @@
         <option value="事典">事典</option>
         <option value="図鑑">図鑑</option>
         <option value="その他">その他</option>
-      </select>
-    </div>
-    <div class="form-row">
-      <label>ラベル(カンマ区切りで複数指定可)</label>
-      <input type="text" id="add-labels" placeholder="例: SF, 海外文学, 積読" list="label-suggestions">
-      <datalist id="label-suggestions"></datalist>
-      <div id="add-label-chips" class="label-chips-suggest"></div>
-    </div>
-    <div class="form-row">
-      <label>評価</label>
-      <div class="star-rating" id="add-rating-stars" data-value="0">
-        <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span><span class="star" data-v="3">★</span><span class="star" data-v="4">★</span><span class="star" data-v="5">★</span>
+        </select>
       </div>
-    </div>
-    <div class="form-row">
-      <label>メモ</label>
-      <input type="text" id="add-memo" placeholder="感想や一言メモ">
-    </div>
-    <div class="form-row">
-      <div class="checkbox-row">
-        <label><input type="checkbox" id="add-read"> 既読</label>
-        <label><input type="checkbox" id="add-owned" checked> 所持</label>
+    </section>
+
+    <!-- 自分の記録 -->
+    <section class="form-card">
+      <h3 class="form-card-title">自分の記録</h3>
+      <div class="form-row">
+        <div class="checkbox-row">
+          <label><input type="checkbox" id="add-read"> 読んだ</label>
+          <label><input type="checkbox" id="add-owned" checked> 持っている</label>
+        </div>
       </div>
-    </div>
-    <div style="display:flex; gap:8px;">
-      <button class="btn secondary" type="button" id="btn-back-to-results" style="flex:0 0 auto; padding:10px 14px; display:none;" onclick="document.getElementById('search-results').scrollIntoView({behavior:'smooth',block:'center'});">⬆ 検索結果へ戻る</button>
-      <button class="btn" id="btn-save" style="flex:1;">登録</button>
+      <div class="form-row">
+        <label>評価</label>
+        <div class="star-rating" id="add-rating-stars" data-value="0">
+          <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span><span class="star" data-v="3">★</span><span class="star" data-v="4">★</span><span class="star" data-v="5">★</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="add-labels">ラベル<span class="form-card-hint">カンマで区切って複数</span></label>
+        <input type="text" id="add-labels" placeholder="SF, 海外文学, 積読" list="label-suggestions" autocomplete="off">
+        <datalist id="label-suggestions"></datalist>
+        <div id="add-label-chips" class="label-chips-suggest"></div>
+      </div>
+      <div class="form-row form-row-last">
+        <label for="add-memo">メモ</label>
+        <input type="text" id="add-memo" placeholder="感想や一言">
+      </div>
+    </section>
+
+    <div class="sticky-actions">
+      <button class="btn secondary" type="button" id="btn-back-to-results" style="display:none;" onclick="document.getElementById('search-results').scrollIntoView({behavior:'smooth',block:'start'});"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>検索結果</button>
+      <button class="btn btn-main" id="btn-save">登録する</button>
     </div>
   </div>
 
@@ -1424,7 +1571,7 @@
       <video id="scanner-video" playsinline></video>
       <div class="scan-overlay"></div>
     </div>
-    <div class="scan-msg" id="scan-msg">「スキャン開始」を押してください</div>
+    <div class="scan-msg" id="scan-msg">「スキャン開始」を押して、本の裏のバーコード（978 で始まる方）を枠に映してください</div>
     <button class="btn full" id="btn-scan-toggle">スキャン開始</button>
   </div>
 
@@ -1437,7 +1584,7 @@
       <h3>CSV一括インポート</h3>
       <p style="font-size:12px;color:var(--c-text-sub);margin:0 0 10px;">CSVファイルをドラッグ&ドロップ、またはクリックで選択。ヘッダー行でカラムを自動判定します。同じISBNの本は自動スキップされます。</p>
       <div class="csv-drop" id="csv-drop" onclick="document.getElementById('csv-file').click();">
-        📂 CSVファイルをここにドロップ、またはクリックして選択
+        <svg class="ic ic-lg" aria-hidden="true"><use href="#i-upload"/></svg><br>CSVファイルをここに置くか、押して選ぶ
         <input type="file" id="csv-file" accept=".csv,.tsv,.txt">
       </div>
       <div id="csv-result" style="font-size:13px;"></div>
@@ -1447,10 +1594,10 @@
 </div>
 
 <nav class="tabs">
-  <button data-tab="list" class="active"><span class="icon">📖</span>一覧</button>
-  <button data-tab="add"><span class="icon">➕</span>登録</button>
-  <button data-tab="scan"><span class="icon">📷</span>スキャン</button>
-  <button data-tab="stats"><span class="icon">📊</span>統計</button>
+  <button data-tab="list" class="active"><svg class="icon" aria-hidden="true"><use href="#i-books"/></svg>一覧</button>
+  <button data-tab="add"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>登録</button>
+  <button data-tab="scan"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>スキャン</button>
+  <button data-tab="stats"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>統計</button>
 </nav>
 
 <!-- 選択モードの操作帯 -->
@@ -1464,8 +1611,12 @@
 
 <!-- まとめて変更 -->
 <div class="modal-bg" id="bulk-modal">
-  <div class="modal">
-    <h2 id="bulk-title">まとめて変更</h2>
+  <div class="modal sheet" role="dialog" aria-modal="true" aria-labelledby="bulk-title">
+    <div class="modal-head">
+      <div class="modal-heading"><h2 id="bulk-title">まとめて変更</h2></div>
+      <button type="button" class="icon-btn" id="btn-bulk-close" aria-label="閉じる"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
     <div class="bulk-section">
       <h3>読んだか</h3>
       <div class="bulk-row">
@@ -1513,6 +1664,7 @@
         <button type="button" class="btn" id="btn-bulk-format">この判型にする</button>
       </div>
     </div>
+    </div>
     <div class="actions">
       <button type="button" class="btn secondary" id="btn-bulk-cancel">閉じる</button>
     </div>
@@ -1521,18 +1673,49 @@
 
 <!-- 編集モーダル -->
 <div class="modal-bg" id="edit-modal">
-  <div class="modal">
-    <h2>編集</h2>
-    <input type="hidden" id="edit-id">
-    <div class="form-row"><label>ISBN</label><input type="text" id="edit-isbn"></div>
-    <div class="form-row"><label>タイトル</label><input type="text" id="edit-title"></div>
-    <div class="form-row"><label>著者</label><input type="text" id="edit-author"></div>
-    <div class="form-row"><label>著者読み</label><input type="text" id="edit-authorYomi"></div>
-    <div class="form-row"><label>出版社</label><input type="text" id="edit-publisher"></div>
-    <div class="form-row"><label>発売日</label><input type="text" id="edit-pubdate"></div>
-    <div class="form-row">
-      <label>判型</label>
-      <select id="edit-format">
+  <div class="modal sheet" role="dialog" aria-modal="true" aria-labelledby="edit-heading">
+    <div class="modal-head">
+      <div class="modal-cover" id="edit-cover"></div>
+      <div class="modal-heading">
+        <h2 id="edit-heading">編集</h2>
+        <div class="modal-sub" id="edit-sub"></div>
+      </div>
+      <button type="button" class="icon-btn" id="btn-edit-close" aria-label="閉じる"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-row">
+        <div class="checkbox-row">
+          <label><input type="checkbox" id="edit-read"> 読んだ</label>
+          <label><input type="checkbox" id="edit-owned"> 持っている</label>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>評価</label>
+        <div class="star-rating" id="edit-rating-stars" data-value="0">
+          <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span><span class="star" data-v="3">★</span><span class="star" data-v="4">★</span><span class="star" data-v="5">★</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="edit-labels">ラベル<span class="form-card-hint">カンマで区切って複数</span></label>
+        <input type="text" id="edit-labels" list="label-suggestions" autocomplete="off">
+        <div id="edit-label-chips" class="label-chips-suggest"></div>
+      </div>
+      <div class="form-row">
+        <label for="edit-memo">メモ</label>
+        <input type="text" id="edit-memo">
+      </div>
+      <h3 class="form-card-title form-card-title-sep">書誌</h3>
+      <div class="form-row"><label for="edit-title">タイトル<span class="req">必須</span></label><input type="text" id="edit-title"></div>
+      <div class="form-grid">
+        <div class="form-row"><label for="edit-author">著者</label><input type="text" id="edit-author"></div>
+        <div class="form-row"><label for="edit-authorYomi">著者読み</label><input type="text" id="edit-authorYomi"></div>
+        <div class="form-row"><label for="edit-publisher">出版社</label><input type="text" id="edit-publisher"></div>
+        <div class="form-row"><label for="edit-pubdate">発売日</label><input type="text" id="edit-pubdate" inputmode="numeric"></div>
+        <div class="form-row"><label for="edit-isbn">ISBN</label><input type="text" id="edit-isbn" inputmode="numeric"></div>
+        <div class="form-row">
+          <label for="edit-format">判型</label>
+          <select id="edit-format">
         <option value="">未指定</option>
         <option value="単行本">単行本</option>
         <option value="文庫">文庫</option>
@@ -1547,39 +1730,20 @@
         <option value="事典">事典</option>
         <option value="図鑑">図鑑</option>
         <option value="その他">その他</option>
-      </select>
-    </div>
-    <div class="form-row">
-      <label>ラベル(カンマ区切り)</label>
-      <input type="text" id="edit-labels" list="label-suggestions">
-      <div id="edit-label-chips" class="label-chips-suggest"></div>
-    </div>
-    <div class="form-row">
-      <label>評価</label>
-      <div class="star-rating" id="edit-rating-stars" data-value="0">
-        <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span><span class="star" data-v="3">★</span><span class="star" data-v="4">★</span><span class="star" data-v="5">★</span>
-      </div>
-    </div>
-    <div class="form-row">
-      <label>メモ</label>
-      <input type="text" id="edit-memo">
-    </div>
-    <div class="form-row">
-      <div class="checkbox-row">
-        <label><input type="checkbox" id="edit-read"> 既読</label>
-        <label><input type="checkbox" id="edit-owned"> 所持</label>
+          </select>
+        </div>
       </div>
     </div>
     <div class="actions">
-      <button class="btn danger" id="btn-delete">削除</button>
+      <button class="btn danger-outline" id="btn-delete">削除</button>
       <button class="btn secondary" id="btn-cancel">キャンセル</button>
-      <button class="btn" id="btn-update">更新</button>
+      <button class="btn btn-main" id="btn-update">保存</button>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
-<div class="sync-indicator" id="sync-indicator">🔄 同期しました</div>
+<div class="sync-indicator" id="sync-indicator">最新の内容になりました</div>
 
 <!-- 接続設定と通信層。画面側のコードより先に読み込む必要がある -->
 <script src="api.js"></script>
@@ -1672,7 +1836,7 @@ let loadWatchdog = null;
 let inflightWrites = 0;
 const UNDO_MS = 5000;
 let pendingDelete = null;
-const SWIPE_OPEN = 152;
+const SWIPE_OPEN = 216; // 裏のボタン3つ（72px × 3）
 let openSwipeWrap = null;
 let swipeJustEnded = false;
 let selectMode = false;
@@ -1861,11 +2025,10 @@ function initApp() {
     if (act) {
       const id = act.closest('.card-wrap').dataset.id;
       closeSwipe_();
+      const b = allBooks.find(x => x.id === id);
       if (act.dataset.act === 'delete') deleteBooksWithUndo_([id]);
-      else {
-        const b = allBooks.find(x => x.id === id);
-        if (b) commitPatch_([id], { read: !b.read }, b.read ? '未読に戻しました' : '既読にしました');
-      }
+      else if (b && act.dataset.act === 'owned') commitPatch_([id], { owned: !b.owned }, b.owned ? '未所持にしました' : '所持にしました');
+      else if (b) commitPatch_([id], { read: !b.read }, b.read ? '未読に戻しました' : '既読にしました');
       return;
     }
     const card = e.target.closest('.book-card');
@@ -1907,13 +2070,14 @@ function initApp() {
   document.getElementById('btn-update').addEventListener('click', updateBookHandler);
   document.getElementById('btn-delete').addEventListener('click', deleteBookHandler);
   document.getElementById('btn-cancel').addEventListener('click', closeModal);
+  document.getElementById('btn-edit-close').addEventListener('click', closeModal);
   document.getElementById('edit-modal').addEventListener('click', e => {
     if (e.target.id === 'edit-modal') closeModal();
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && document.getElementById('edit-modal').classList.contains('active')) {
-      closeModal();
-    }
+    if (e.key !== 'Escape') return;
+    if (document.getElementById('edit-modal').classList.contains('active')) closeModal();
+    if (document.getElementById('bulk-modal').classList.contains('active')) closeBulkModal_();
   });
 
   // スキャナ
@@ -1951,7 +2115,10 @@ function initApp() {
   }
 
   // ダークモード初期化
-  if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark');
+  let savedDark = null;
+  try { savedDark = localStorage.getItem('darkMode'); } catch (e) { savedDark = null; }
+  const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (savedDark === 'true' || (savedDark === null && systemDark)) document.body.classList.add('dark');
 
   // 星評価ハンドラ
   initStarRating('add-rating-stars');
@@ -2268,7 +2435,7 @@ function rebuildLabelsAndFilters() {
     labelBar.innerHTML = '';
   } else {
     let html = '<button data-label="" class="' + (currentLabelFilter === '' ? 'active' : '') + '">ラベル:すべて</button>';
-    html += allLabels.map(l => `<button data-label="${escapeHtml(l.name)}" class="${currentLabelFilter === l.name ? 'active' : ''}">🏷 ${escapeHtml(l.name)}(${l.count})</button>`).join('');
+    html += allLabels.map(l => `<button data-label="${escapeHtml(l.name)}" class="${currentLabelFilter === l.name ? 'active' : ''}">${escapeHtml(l.name)}(${l.count})</button>`).join('');
     if (noLabelCount > 0) {
       html += `<button data-label="__none__" class="filter-none ${currentLabelFilter === '__none__' ? 'active' : ''}">ラベル未設定(${noLabelCount})</button>`;
     }
@@ -2555,6 +2722,27 @@ function coverUrl_(isbn) {
   return clean.length === 13 || clean.length === 10 ? 'https:\/\/cover.openbd.jp\/' + clean + '.jpg' : '';
 }
 
+/** 書名から決まる色相（同じ本はいつも同じ色の背表紙になる） */
+function titleHue_(t) {
+  let h = 7;
+  const s = String(t || '');
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+  return h;
+}
+
+/**
+ * 書影の HTML。画像が無い・読めない時は、書名の頭の1文字を載せた背表紙が見える。
+ * 画像は背表紙の上に重ね、読めなかったら消すだけにする。
+ */
+function coverHtml_(b, cls) {
+  const first = Array.from(String(b.title || '').replace(/^[\s　「『(（【〈《]+/, ''))[0] || '本';
+  const url = coverUrl_(b.isbn) || b.thumbnail || '';
+  const img = url
+    ? `<img src="${escapeHtml(url)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`
+    : '';
+  return `<div class="${cls} spine" style="--h:${titleHue_(b.title)}">${escapeHtml(first)}${img}</div>`;
+}
+
 function bookCardHtml(b) {
   // 出すのは「例外」だけ。既読・所持は既定なのでバッジで場所を取らない
   const badges = [];
@@ -2566,18 +2754,15 @@ function bookCardHtml(b) {
 
   // ラベルは2つまで。残りは件数だけ示して行の折り返しを防ぐ
   const labels = b.labels || [];
-  labels.slice(0, 2).forEach(l => badges.push('<span class="badge label">🏷 ' + escapeHtml(l) + '</span>'));
+  labels.slice(0, 2).forEach(l => badges.push('<span class="badge label">' + escapeHtml(l) + '</span>'));
   if (labels.length > 2) badges.push('<span class="badge more">+' + (labels.length - 2) + '</span>');
 
   const meta = [b.author, b.publisher, b.pubdate].filter(Boolean).map(escapeHtml).join(' · ');
   const memo = b.memo
-    ? '<div class="card-memo">📝 ' + escapeHtml(b.memo) + '</div>'
+    ? '<div class="card-memo">' + escapeHtml(b.memo) + '</div>'
     : '';
 
-  const url = coverUrl_(b.isbn);
-  const cover = url
-    ? `<div class="cover"><img src="${escapeHtml(url)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.textContent='📖'"></div>`
-    : '<div class="cover">📖</div>';
+  const cover = coverHtml_(b, 'cover');
 
   const selected = selectMode && selectedIds.has(b.id);
   const pending = b._pending ? '<div class="pending-note">保存しています…</div>' : '';
@@ -2585,6 +2770,7 @@ function bookCardHtml(b) {
     <div class="card-wrap" data-id="${escapeHtml(b.id)}">
       <div class="card-swipe-actions" aria-hidden="true">
         <button type="button" class="swipe-read" data-act="read" tabindex="-1">${b.read ? '未読に' : '既読に'}</button>
+        <button type="button" class="swipe-owned" data-act="owned" tabindex="-1">${b.owned ? '未所持に' : '所持に'}</button>
         <button type="button" class="swipe-delete" data-act="delete" tabindex="-1">削除</button>
       </div>
       <div class="book-card${selected ? ' selected' : ''}${b._pending ? ' pending' : ''}" data-id="${escapeHtml(b.id)}">
@@ -2972,9 +3158,7 @@ function searchResultHtml_(b, i) {
   const meta = [b.author, b.publisher, b.pubdate].filter(Boolean).map(escapeHtml).join(' · ');
   return `
     <div class="search-result" data-idx="${i}" id="search-result-${i}">
-      ${b.thumbnail
-        ? `<img class="thumb" src="${escapeHtml(b.thumbnail)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=\\'thumb-placeholder\\'>📖</div>'">`
-        : `<div class="thumb-placeholder">📖</div>`}
+      ${coverHtml_({ title: b.title, isbn: '', thumbnail: b.thumbnail || coverUrl_(b.isbn) }, 'thumb-placeholder')}
       <div class="info">
         <div class="t">${escapeHtml(b.title || '(無題)')}${owned ? '<span class="owned-mark">登録済み</span>' : ''}</div>
         <div class="m">
@@ -3009,7 +3193,7 @@ function renderSearchResults(items, meta, more) {
   container.innerHTML =
     `<div class="search-results-header">
        <span class="search-count" id="search-count"></span>
-       <button type="button" class="btn-mini" onclick="document.getElementById('add-title').scrollIntoView({behavior:'smooth',block:'center'});">⬇ フォームへ</button>
+       <button type="button" class="btn-mini" onclick="document.getElementById('add-title').scrollIntoView({behavior:'smooth',block:'center'});">入力欄へ</button>
      </div>
      <div id="search-items">${window._searchItems.map(searchResultHtml_).join('')}</div>
      <div id="search-tail"></div>`;
@@ -3084,6 +3268,9 @@ function selectSearchResult(idx) {
 function openEditModal(id) {
   const b = allBooks.find(x => x.id === id);
   if (!b) return;
+  document.getElementById('edit-heading').textContent = b.title || '(無題)';
+  document.getElementById('edit-sub').textContent = [b.author, b.publisher].filter(Boolean).join(' · ');
+  document.getElementById('edit-cover').outerHTML = coverHtml_(b, 'modal-cover').replace('<div class="modal-cover', '<div id="edit-cover" class="modal-cover');
   document.getElementById('edit-id').value = b.id;
   document.getElementById('edit-isbn').value = b.isbn || '';
   document.getElementById('edit-title').value = b.title || '';
@@ -3464,7 +3651,7 @@ function errorText_(err) {
 }
 
 // -------------------------------------------------------------
-// スワイプ（カードを左へ滑らせると「既読に」「削除」が出る）
+// スワイプ（カードを左へ滑らせると「既読に」「所持に」「削除」が出る）
 // -------------------------------------------------------------
 
 function openSwipe_(wrap) {
@@ -3562,6 +3749,7 @@ function initSelectMode_() {
   const modal = document.getElementById('bulk-modal');
   modal.addEventListener('click', e => { if (e.target === modal) closeBulkModal_(); });
   document.getElementById('btn-bulk-cancel').addEventListener('click', closeBulkModal_);
+  document.getElementById('btn-bulk-close').addEventListener('click', closeBulkModal_);
   modal.querySelectorAll('[data-bulk]').forEach(btn => {
     btn.addEventListener('click', () => {
       applyBulk_(JSON.parse(btn.dataset.bulk), btn.dataset.done);
@@ -3816,7 +4004,7 @@ function renderStats(s) {
   // 概要カード
   html += `<div class="stat-cards">
     <div class="stat-card"><div class="stat-val">${s.total}</div><div class="stat-label">総蔵書数</div></div>
-    <div class="stat-card"><div class="stat-val">${s.read}</div><div class="stat-label">既読</div></div>
+    <div class="stat-card"><div class="stat-val">${s.read}</div><div class="stat-label">既読 ${s.total ? Math.round(s.read / s.total * 100) : 0}%</div><div class="read-meter"><div style="width:${s.total ? Math.round(s.read / s.total * 100) : 0}%"></div></div></div>
     <div class="stat-card"><div class="stat-val">${s.unread}</div><div class="stat-label">未読</div></div>
     <div class="stat-card"><div class="stat-val">${s.owned}</div><div class="stat-label">所持</div></div>
   </div>`;
