@@ -1078,20 +1078,16 @@
     .btn .ic { margin-right: 6px; width: 16px; height: 16px; }
     .view-mode-bar button .ic { width: 16px; height: 16px; margin-right: 5px; }
 
-    /* 書影の無い本：書名から色を決めた背表紙に頭の1文字 */
+    /* 書影の無い本：灰色の地に本のアイコン */
     .book-card .cover, .modal-cover { position: relative; }
     .book-card .cover img, .modal-cover img { position: absolute; inset: 0; }
-    .spine {
-      background: hsl(var(--h, 230), 42%, 88%) !important;
-      color: hsl(var(--h, 230), 45%, 28%) !important;
-      font-weight: 700;
-      font-size: 18px !important;
-      box-shadow: inset 4px 0 0 hsl(var(--h, 230), 40%, 72%), 0 1px 3px rgba(0,0,0,0.10) !important;
-    }
-    body.dark .spine {
-      background: hsl(var(--h, 230), 25%, 26%) !important;
-      color: hsl(var(--h, 230), 60%, 84%) !important;
-      box-shadow: inset 4px 0 0 hsl(var(--h, 230), 30%, 40%) !important;
+    .no-cover { background: linear-gradient(160deg, #f1f3f7, #e2e6ed) !important; color: #9aa1ad; }
+    body.dark .no-cover { background: linear-gradient(160deg, #2a3342, #222a37) !important; color: #6b7686; }
+    .cover-ic {
+      width: 45%; height: 45%;
+      max-width: 24px; max-height: 24px;
+      fill: none; stroke: currentColor; stroke-width: 1.6;
+      stroke-linecap: round; stroke-linejoin: round;
     }
 
     /* 登録の画面のまとまり */
@@ -1537,8 +1533,8 @@
       <h3 class="form-card-title">自分の記録</h3>
       <div class="form-row">
         <div class="checkbox-row">
-          <label><input type="checkbox" id="add-read"> 読んだ</label>
-          <label><input type="checkbox" id="add-owned" checked> 持っている</label>
+          <label><input type="checkbox" id="add-read"> 既読</label>
+          <label><input type="checkbox" id="add-owned" checked> 所持</label>
         </div>
       </div>
       <div class="form-row">
@@ -1618,14 +1614,14 @@
     </div>
     <div class="modal-body">
     <div class="bulk-section">
-      <h3>読んだか</h3>
+      <h3>既読</h3>
       <div class="bulk-row">
         <button type="button" class="btn" data-bulk='{"read":true}' data-done="を既読にしました">既読にする</button>
         <button type="button" class="btn secondary" data-bulk='{"read":false}' data-done="を未読にしました">未読にする</button>
       </div>
     </div>
     <div class="bulk-section">
-      <h3>持っているか</h3>
+      <h3>所持</h3>
       <div class="bulk-row">
         <button type="button" class="btn" data-bulk='{"owned":true}' data-done="を所持にしました">所持にする</button>
         <button type="button" class="btn secondary" data-bulk='{"owned":false}' data-done="を未所持にしました">未所持にする</button>
@@ -1686,8 +1682,8 @@
       <input type="hidden" id="edit-id">
       <div class="form-row">
         <div class="checkbox-row">
-          <label><input type="checkbox" id="edit-read"> 読んだ</label>
-          <label><input type="checkbox" id="edit-owned"> 持っている</label>
+          <label><input type="checkbox" id="edit-read"> 既読</label>
+          <label><input type="checkbox" id="edit-owned"> 所持</label>
         </div>
       </div>
       <div class="form-row">
@@ -1847,6 +1843,9 @@ let searchSeq = 0;    // 登録の検索の通し番号（古い応答を捨て�
 let lookupSeq = 0;    // ISBN 取得の通し番号（古い応答を捨てる）
 let writeSeq = 0;     // 画面で変えた回数（一覧の取得中に変えたら、その取得結果を捨てる）
 let suppressClickUntil = 0; // この時刻までは一覧のクリックを編集に回さない
+let scanNote = '';    // 次にスキャンが始まった時に出す一言（「〇〇を登録しました」など）
+let lastScanCode = ''; // 登録済みの本を読んだ時、同じ本を続けて知らせないための控え
+let lastScanAt = 0;
 
 // =============================================================
 // 自己診断
@@ -2054,6 +2053,15 @@ function initApp() {
   document.getElementById('btn-save').addEventListener('click', saveBook);
   document.getElementById('add-isbn').addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); lookupAndFill(); }
+  });
+  let lastAutoIsbn = '';
+  document.getElementById('add-isbn').addEventListener('input', e => {
+    // 13桁がそろい、番号として正しい時だけ。打っている途中（10桁の所など）では取りに行かない
+    const key = toHalfDigits_(e.target.value).replace(/[^0-9]/g, '');
+    if (key.length !== 13 || key === lastAutoIsbn || !isValidIsbn13_(key)) return;
+    lastAutoIsbn = key;
+    if (addOrigin !== 'scan') addOrigin = 'manual';
+    lookupAndFill();
   });
 
   // キーワード検索（結果のクリックは入れ物1つで受ける）
@@ -2722,25 +2730,16 @@ function coverUrl_(isbn) {
   return clean.length === 13 || clean.length === 10 ? 'https:\/\/cover.openbd.jp\/' + clean + '.jpg' : '';
 }
 
-/** 書名から決まる色相（同じ本はいつも同じ色の背表紙になる） */
-function titleHue_(t) {
-  let h = 7;
-  const s = String(t || '');
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
-  return h;
-}
-
 /**
- * 書影の HTML。画像が無い・読めない時は、書名の頭の1文字を載せた背表紙が見える。
- * 画像は背表紙の上に重ね、読めなかったら消すだけにする。
+ * 書影の HTML。画像が無い・読めない時は、灰色の地に本のアイコンが見える。
+ * 画像はアイコンの上に重ね、読めなかったら消すだけにする。
  */
 function coverHtml_(b, cls) {
-  const first = Array.from(String(b.title || '').replace(/^[\s　「『(（【〈《]+/, ''))[0] || '本';
   const url = coverUrl_(b.isbn) || b.thumbnail || '';
   const img = url
     ? `<img src="${escapeHtml(url)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`
     : '';
-  return `<div class="${cls} spine" style="--h:${titleHue_(b.title)}">${escapeHtml(first)}${img}</div>`;
+  return `<div class="${cls} no-cover"><svg class="cover-ic" aria-hidden="true"><use href="#i-books"/></svg>${img}</div>`;
 }
 
 function bookCardHtml(b) {
@@ -2912,6 +2911,19 @@ function isbnKey_(isbn) {
   return body + String((10 - (sum % 10)) % 10);
 }
 
+/** 全角の数字を半角にする */
+function toHalfDigits_(s) {
+  return String(s || '').replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+}
+
+/** 13桁の ISBN のチェックディジットが合っているか */
+function isValidIsbn13_(s) {
+  if (!/^97[89]\d{10}$/.test(s)) return false;
+  let sum = 0;
+  for (let i = 0; i < 13; i++) sum += Number(s.charAt(i)) * (i % 2 === 0 ? 1 : 3);
+  return sum % 10 === 0;
+}
+
 /** 同じ ISBN の本が蔵書にあれば返す */
 function findOwnedByIsbn_(isbn) {
   const key = isbnKey_(isbn);
@@ -3031,7 +3043,9 @@ function saveBook() {
   rebuildLabelsAndFilters();
   if (origin === 'scan') {
     switchTab('scan');
-    document.getElementById('scan-msg').textContent = '「' + shortTitle_(book.title) + '」を登録しました。続けて「スキャン開始」で次の本を読めます';
+    scanNote = '「' + shortTitle_(book.title) + '」を登録しました';
+    document.getElementById('scan-msg').textContent = scanNote;
+    if (!scanning) startScan();
   } else {
     switchTab('list');
     window.scrollTo(0, 0);
@@ -3411,16 +3425,28 @@ function startScanWithStream_(stream) {
     if (!result) return;
     const code = result.getText();
     // ISBN(EAN-13で978/979始まり)のみ受け付け
-    if (/^97[89]\d{10}$/.test(code)) {
-      stopScan();
-      handleScannedIsbn(code);
+    if (!/^97[89]\d{10}$/.test(code)) return;
+    // 登録済みの本は登録画面へ行かず、スキャンを続けたまま知らせる
+    const owned = findOwnedByIsbn_(code);
+    if (owned) {
+      if (code === lastScanCode && Date.now() - lastScanAt < 4000) return;
+      lastScanCode = code;
+      lastScanAt = Date.now();
+      if (navigator.vibrate) { try { navigator.vibrate([40, 60, 40]); } catch (e) { /* 震えなくてもよい */ } }
+      document.getElementById('scan-msg').textContent = '「' + shortTitle_(owned.title) + '」は登録済みです。次の本を映してください';
+      return;
     }
+    stopScan();
+    handleScannedIsbn(code);
   };
 
   const started = () => {
     scanning = true;
     document.getElementById('btn-scan-toggle').textContent = 'スキャン停止';
-    document.getElementById('scan-msg').textContent = '本のバーコード(ISBN)を枠内に映してください';
+    document.getElementById('scan-msg').textContent = scanNote
+      ? scanNote + '。次の本のバーコードを映してください'
+      : '本の裏のバーコード（978 で始まる方）を枠に映してください';
+    scanNote = '';
   };
 
   try {
@@ -3451,7 +3477,7 @@ function stopScan() {
   }
   scanning = false;
   document.getElementById('btn-scan-toggle').textContent = 'スキャン開始';
-  document.getElementById('scan-msg').textContent = 'スキャンを停止しました';
+  document.getElementById('scan-msg').textContent = '止めました。「スキャン開始」で続きを読めます';
 }
 
 function handleScannedIsbn(isbn) {
