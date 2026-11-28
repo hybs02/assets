@@ -63,12 +63,16 @@
   // ---------------------------------------------------------------
   function call(action, args) {
     if (!config) return Promise.reject(new Error('接続先が未設定です'));
+    var body = JSON.stringify({ key: config.key, action: action, args: args || {} });
     return fetch(endpoint(), {
       method: 'POST',
       // text/plain にすることでプリフライト(OPTIONS)を起こさない。
       // GAS は OPTIONS に応答できないため、application/json では必ず失敗する。
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ key: config.key, action: action, args: args || {} })
+      body: body,
+      // 画面を閉じる・隠す時に送る変更（取り消し待ちの削除など）が途中で切れないようにする。
+      // 普段の呼び出しには付けない（端末によって扱いが違うため、要る時だけに絞る。上限 64KB）
+      keepalive: document.visibilityState === 'hidden' && body.length < 60000
     }).then(function (res) {
       if (!res.ok) throw new Error('通信エラー (HTTP ' + res.status + ')');
       return res.json();
@@ -88,9 +92,11 @@
     addBook: ['book'],
     updateBook: ['book'],
     deleteBook: ['id'],
+    updateBooks: ['ids', 'patch'],
+    deleteBooks: ['ids'],
     checkDuplicateIsbn: ['isbn'],
     lookupIsbn: ['isbn'],
-    searchBooks: ['query'],
+    searchBooks: ['query', 'stage'],
     getStatistics: [],
     importCsv: ['csvText'],
     getLastEditTime: [],
