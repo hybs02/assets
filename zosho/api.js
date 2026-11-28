@@ -98,6 +98,7 @@
     lookupIsbn: ['isbn'],
     searchBooks: ['query', 'stage'],
     getStatistics: [],
+    resolveCovers: ['isbns'],
     importCsv: ['csvText'],
     getLastEditTime: [],
     getSpreadsheetUrl: [],
